@@ -3,194 +3,125 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Единый реестр дел — Проверка статуса возврата средств</title>
+<title>Реестр дел — Проверка возврата средств</title>
 <style>
-:root {
-  --blue: #005BAC; --blue-dark: #004a8e; --light: #f0f4f8; --white: #fff;
-  --text: #1a1a2e; --text2: #4a5568; --border: #dde3ea;
-  --green: #0c8a4b; --yellow: #d4a017; --red: #c0392b;
-}
-* { margin:0; padding:0; box-sizing:border-box }
-body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--light); color: var(--text); line-height: 1.6; }
-
-/* Header */
-.header { background: linear-gradient(180deg, #003d7a 0%, #005BAC 100%); padding: 12px 0; }
-.header-top { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 20px; }
-.flag { display: flex; align-items: center; gap: 10px; }
-.flag-blue { width: 40px; height: 28px; background: #00afca; border-radius: 2px; }
-.flag-gold { width: 40px; height: 28px; background: #f4c430; border-radius: 2px; }
-.flag-text { font-size: 11px; color: rgba(255,255,255,.8); letter-spacing: 1px; text-transform: uppercase; }
-.gov-title { color: #fff; font-size: 16px; font-weight: 700; }
-.gov-sub { color: rgba(255,255,255,.6); font-size: 11px; }
-
-/* Hero */
-.hero { background: linear-gradient(180deg, #005BAC 0%, #0066cc 50%, #f0f4f8 100%); padding: 40px 20px 60px; text-align: center; }
-.hero h1 { color: #fff; font-size: 28px; font-weight: 800; max-width: 800px; margin: 0 auto 12px; }
-.hero p { color: rgba(255,255,255,.8); font-size: 14px; max-width: 600px; margin: 0 auto; }
-
-/* Search */
-.search-box { max-width: 700px; margin: -30px auto 40px; position: relative; z-index: 10; padding: 0 20px; }
-.search-inner { display: flex; background: var(--white); border-radius: 16px; box-shadow: 0 8px 40px rgba(0,0,0,0.12); overflow: hidden; }
-.search-inner input { flex: 1; border: none; padding: 18px 24px; font-size: 16px; outline: none; color: var(--text); }
-.search-inner input::placeholder { color: #a0aec0; }
-.search-inner button { background: var(--blue); color: #fff; border: none; padding: 0 32px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s; white-space: nowrap; }
-.search-inner button:hover { background: var(--blue-dark); }
-.search-hint { text-align: center; color: var(--text2); font-size: 12px; margin-top: 10px; }
-
-/* Results */
-.results { max-width: 900px; margin: 0 auto 60px; padding: 0 20px; }
-.results-count { font-size: 14px; color: var(--text2); margin-bottom: 16px; }
-.case-card { background: var(--white); border-radius: 14px; padding: 24px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border); transition: box-shadow .2s; }
-.case-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-.case-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-.case-number { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: var(--blue); }
-.case-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-.badge-active { background: #e8f5e9; color: var(--green); }
-.badge-pending { background: #fff8e1; color: var(--yellow); }
-.case-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
-.case-field-label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--text2); margin-bottom: 2px; }
-.case-field-value { font-size: 15px; font-weight: 600; color: var(--text); }
-.case-field-value.amount { font-size: 20px; color: var(--blue); }
-
-/* Empty */
-.empty { text-align: center; padding: 60px 20px; color: var(--text2); }
-.empty-icon { font-size: 48px; margin-bottom: 16px; }
-.empty-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
-.empty-text { font-size: 13px; }
-
-/* Footer */
-.footer { background: var(--blue); color: rgba(255,255,255,.6); text-align: center; padding: 20px; font-size: 11px; margin-top: 80px; }
-.footer a { color: rgba(255,255,255,.8); }
-.footer-row { max-width: 900px; margin: 0 auto; display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 8px; }
-
-/* Loading */
-.spinner { display: none; text-align: center; padding: 40px; }
-.spinner.active { display: block; }
-.spinner-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); margin: 0 4px; animation: bounce 1.4s infinite ease-in-out both; }
-.spinner-dot:nth-child(1) { animation-delay: -.32s; }
-.spinner-dot:nth-child(2) { animation-delay: -.16s; }
-@keyframes bounce { 0%,80%,100% { transform:scale(0); } 40% { transform:scale(1); } }
-
-.error { background: #fff0f0; border: 1px solid #fcc; border-radius: 12px; padding: 16px 24px; color: var(--red); font-size: 14px; text-align: center; }
-
-@media (max-width: 600px) {
-  .hero h1 { font-size: 20px; }
-  .search-inner { flex-direction: column; }
-  .search-inner button { padding: 14px; }
-  .case-row { grid-template-columns: 1fr 1fr; }
-}
+:root { --blue:#005BAC; --blue-dark:#004a8e; --light:#f0f4f8; --white:#fff; --text:#1a1a2e; --text2:#4a5568; --border:#dde3ea; --green:#0c8a4b; --yellow:#d4a017 }
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--light);color:var(--text);line-height:1.6}
+.header{background:linear-gradient(180deg,#003d7a,#005BAC);padding:12px 0}
+.header-top{max-width:1200px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:20px}
+.flag{display:flex;align-items:center;gap:10px}
+.flag-blue{width:40px;height:28px;background:#00afca;border-radius:2px}
+.flag-gold{width:40px;height:28px;background:#f4c430;border-radius:2px}
+.flag-text{font-size:11px;color:rgba(255,255,255,.8);letter-spacing:1px;text-transform:uppercase}
+.gov-title{color:#fff;font-size:16px;font-weight:700}
+.gov-sub{color:rgba(255,255,255,.6);font-size:11px}
+.hero{background:linear-gradient(180deg,#005BAC,#0066cc 50%,#f0f4f8 100%);padding:40px 20px 60px;text-align:center}
+.hero h1{color:#fff;font-size:28px;font-weight:800;max-width:800px;margin:0 auto 12px}
+.hero p{color:rgba(255,255,255,.8);font-size:14px;max-width:600px;margin:0 auto}
+.search-box{max-width:700px;margin:-30px auto 40px;position:relative;z-index:10;padding:0 20px}
+.search-inner{display:flex;background:var(--white);border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.12);overflow:hidden}
+.search-inner input{flex:1;border:none;padding:18px 24px;font-size:16px;outline:none;color:var(--text)}
+.search-inner input::placeholder{color:#a0aec0}
+.search-inner button{background:var(--blue);color:#fff;border:none;padding:0 32px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.search-inner button:hover{background:var(--blue-dark)}
+.search-hint{text-align:center;color:var(--text2);font-size:12px;margin-top:10px}
+.results{max-width:900px;margin:0 auto 60px;padding:0 20px}
+.results-count{font-size:14px;color:var(--text2);margin-bottom:16px}
+.case-card{background:var(--white);border-radius:14px;padding:24px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);border:1px solid var(--border);transition:box-shadow .2s}
+.case-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.case-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.case-number{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--blue)}
+.case-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-active{background:#e8f5e9;color:var(--green)}
+.badge-pending{background:#fff8e1;color:var(--yellow)}
+.case-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
+.case-field-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:2px}
+.case-field-value{font-size:15px;font-weight:600;color:var(--text)}
+.case-field-value.amount{font-size:20px;color:var(--blue)}
+.empty{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty-icon{font-size:48px;margin-bottom:16px}
+.empty-title{font-size:18px;font-weight:600;margin-bottom:8px}
+.empty-text{font-size:13px}
+.footer{background:var(--blue);color:rgba(255,255,255,.6);text-align:center;padding:20px;font-size:11px;margin-top:80px}
+.spinner{display:none;text-align:center;padding:40px}
+.spinner.active{display:block}
+.spinner-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin:0 4px;animation:bounce 1.4s infinite ease-in-out both}
+.spinner-dot:nth-child(1){animation-delay:-.32s}
+.spinner-dot:nth-child(2){animation-delay:-.16s}
+@keyframes bounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+.error{background:#fff0f0;border:1px solid #fcc;border-radius:12px;padding:16px 24px;color:#c0392b;font-size:14px;text-align:center}
+.pagination{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:24px;padding:16px}
+.page-btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:14px;cursor:pointer}
+.page-btn:hover{background:var(--blue-dark)}
+.page-info{font-size:14px;color:var(--text2);font-weight:600}
+@media(max-width:600px){.hero h1{font-size:20px}.search-inner{flex-direction:column}.search-inner button{padding:14px}.case-row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-
-<header class="header">
-  <div class="header-top">
-    <div class="flag">
-      <div class="flag-blue"></div>
-      <div class="flag-gold"></div>
-      <span class="flag-text">QAZAQSTAN</span>
-    </div>
-    <div>
-      <div class="gov-title">Единый реестр дел</div>
-      <div class="gov-sub">Официальный портал проверки статуса возврата средств</div>
-    </div>
-  </div>
-</header>
-
+<header class="header"><div class="header-top">
+<div class="flag"><div class="flag-blue"></div><div class="flag-gold"></div><span class="flag-text">QAZAQSTAN</span></div>
+<div><div class="gov-title">Реестр дел</div><div class="gov-sub">Официальный портал проверки статуса возврата средств</div></div>
+</div></header>
 <section class="hero">
-  <h1>Проверка статуса дела по возврату средств</h1>
-  <p>Введите номер дела или фамилию для получения информации о текущем статусе, сумме к возврату и ответственной организации</p>
+<h1>Проверка статуса дела по возврату средств</h1>
+<p>Введите номер дела или фамилию для поиска. Все дела отображаются списком ниже.</p>
 </section>
-
 <div class="search-box">
-  <div class="search-inner">
-    <input type="text" id="searchInput" placeholder="Например: AR-2026-000694 или Ахметова" autofocus>
-    <button id="searchBtn">🔍 Найти</button>
-  </div>
-  <p class="search-hint">Поиск по номеру дела или фамилии. Телефон не требуется.</p>
+<div class="search-inner">
+<input type="text" id="searchInput" placeholder="AR-2026-000694 или Ахметова" autofocus>
+<button id="searchBtn">🔍 Найти</button>
 </div>
-
+<p class="search-hint">Поиск по номеру дела или фамилии</p>
+</div>
 <div class="results" id="results"></div>
-<div class="spinner" id="spinner">
-  <div class="spinner-dot"></div><div class="spinner-dot"></div><div class="spinner-dot"></div>
-</div>
-
-<footer class="footer">
-  <div class="footer-row">
-    <a href="#">О портале</a>
-    <a href="#">Контакты</a>
-    <a href="#">Политика конфиденциальности</a>
-    <a href="#">Гос. услуги</a>
-  </div>
-  © 2026 Единый реестр дел. Официальный государственный портал.
-</footer>
-
+<div class="spinner" id="spinner"><div class="spinner-dot"></div><div class="spinner-dot"></div><div class="spinner-dot"></div></div>
+<footer class="footer">© 2026 Реестр дел. Официальный государственный портал.</footer>
 <script>
-const API = 'http://164.92.134.108/api/public/case';
-const input = document.getElementById('searchInput');
-const btn = document.getElementById('searchBtn');
-const results = document.getElementById('results');
-const spinner = document.getElementById('spinner');
-
-function fmtMoney(n) {
-  const kzt = Math.round(Number(n) * 498);
-  return kzt.toLocaleString('ru-RU') + ' ₸';
+var API='http://164.92.134.108/api/public';
+function fmtMoney(n){var k=Math.round(Number(n)*498);return k.toLocaleString('ru-RU')+' ₸'}
+function statusBadge(s){var t=(s||'').toLowerCase();if(/рабо|актив/i.test(t))return'<span class="case-badge badge-active">В работе</span>';if(/ожид|pending/i.test(t))return'<span class="case-badge badge-pending">Ожидание</span>';return'<span class="case-badge badge-active">'+(s||'В обработке')+'</span>'}
+function renderCase(c){
+return'<div class="case-card"><div class="case-header"><span class="case-number">'+c.case_number+'</span>'+statusBadge(c.status)+'</div>'+
+'<div class="case-row">'+
+'<div><div class="case-field-label">Клиент</div><div class="case-field-value">'+c.name+'</div></div>'+
+'<div><div class="case-field-label">Сумма</div><div class="case-field-value amount">'+fmtMoney(c.amount)+'</div></div>'+
+'<div><div class="case-field-label">Организация</div><div class="case-field-value">'+c.organization+'</div></div>'+
+'<div><div class="case-field-label">Страна</div><div class="case-field-value">'+c.country+'</div></div>'+
+'<div><div class="case-field-label">Обновлён</div><div class="case-field-value">'+(c.updated||'—')+'</div></div>'+
+'</div></div>';
 }
-
-function statusBadge(status) {
-  const s = (status || '').toLowerCase();
-  if (/рабо|актив|progress|active/.test(s)) return '<span class="case-badge badge-active">В работе</span>';
-  if (/ожид|pending|wait/.test(s)) return '<span class="case-badge badge-pending">Ожидание</span>';
-  return '<span class="case-badge badge-active">' + (status || 'В обработке') + '</span>';
+function loadList(p){
+document.getElementById('spinner').classList.add('active');
+document.getElementById('results').innerHTML='';
+fetch(API+'/list?page='+p+'&limit=20').then(function(r){return r.json()}).then(function(d){
+if(d.error){document.getElementById('results').innerHTML='<div class="error">'+d.error+'</div>';return}
+var h='<div class="results-count">Всего дел: '+d.total.toLocaleString('ru-RU')+' · Стр. '+d.page+' из '+d.totalPages+'</div>';
+h+=d.cases.map(renderCase).join('');
+if(d.totalPages>1){h+='<div class="pagination">';
+if(d.page>1)h+='<button onclick="loadList('+(d.page-1)+')" class="page-btn">← Назад</button>';
+h+='<span class="page-info">'+d.page+' / '+d.totalPages+'</span>';
+if(d.page<d.totalPages)h+='<button onclick="loadList('+(d.page+1)+')" class="page-btn">Вперёд →</button>';
+h+='</div>'}
+document.getElementById('results').innerHTML=h;
+}).catch(function(){document.getElementById('results').innerHTML='<div class="error">Ошибка</div>'})
+.finally(function(){document.getElementById('spinner').classList.remove('active')});
 }
-
-async function search() {
-  const q = input.value.trim();
-  if (q.length < 2) return;
-  
-  spinner.classList.add('active');
-  results.innerHTML = '';
-  
-  try {
-    const resp = await fetch(API + '?q=' + encodeURIComponent(q));
-    const data = await resp.json();
-    
-    if (data.error) {
-      results.innerHTML = '<div class="error">' + data.error + '</div>';
-      return;
-    }
-    
-    if (!data.found) {
-      results.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">Ничего не найдено</div><div class="empty-text">Проверьте номер дела или фамилию и попробуйте снова</div></div>';
-      return;
-    }
-    
-    results.innerHTML = '<div class="results-count">Найдено: ' + data.found + '</div>' +
-      data.cases.map(c => `
-        <div class="case-card">
-          <div class="case-header">
-            <span class="case-number">${c.case_number}</span>
-            ${statusBadge(c.status)}
-          </div>
-          <div class="case-row">
-            <div><div class="case-field-label">Клиент</div><div class="case-field-value">${c.name}</div></div>
-            <div><div class="case-field-label">Сумма к возврату</div><div class="case-field-value amount">${fmtMoney(c.amount)}</div></div>
-            <div><div class="case-field-label">Организация</div><div class="case-field-value">${c.organization}</div></div>
-            <div><div class="case-field-label">Страна</div><div class="case-field-value">${c.country}</div></div>
-            <div><div class="case-field-label">Зарегистрирован</div><div class="case-field-value">${c.registered || '—'}</div></div>
-            <div><div class="case-field-label">Обновлён</div><div class="case-field-value">${c.last_update || '—'}</div></div>
-          </div>
-        </div>
-      `).join('');
-  } catch(e) {
-    results.innerHTML = '<div class="error">Ошибка соединения. Попробуйте позже.</div>';
-  } finally {
-    spinner.classList.remove('active');
-  }
+function search(){
+var q=document.getElementById('searchInput').value.trim();
+if(q.length<2)return;
+document.getElementById('spinner').classList.add('active');
+document.getElementById('results').innerHTML='';
+fetch(API+'/case?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){
+if(d.error){document.getElementById('results').innerHTML='<div class="error">'+d.error+'</div>';return}
+if(!d.found){document.getElementById('results').innerHTML='<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">Ничего не найдено</div></div>';return}
+document.getElementById('results').innerHTML='<div class="results-count">Найдено: '+d.found+'</div>'+d.cases.map(renderCase).join('');
+}).catch(function(){document.getElementById('results').innerHTML='<div class="error">Ошибка</div>'})
+.finally(function(){document.getElementById('spinner').classList.remove('active')});
 }
-
-btn.addEventListener('click', search);
-input.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+document.getElementById('searchBtn').onclick=search;
+document.getElementById('searchInput').onkeydown=function(e){if(e.key==='Enter')search()};
+loadList(1);
 </script>
 </body>
 </html>
